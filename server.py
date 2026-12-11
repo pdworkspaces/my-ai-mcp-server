@@ -1,5 +1,6 @@
-
+import os
 from mcp.server import MCPServer
+from mcp.server.transport_security import TransportSecuritySettings
 
 # Create MCP server instance
 mcp = MCPServer("my-first-mcp-server")
@@ -19,6 +20,22 @@ def multiply_numbers(a: int, b: int) -> int:
     return a * b
 
 
-# Start MCP server
 if __name__ == "__main__":
-    mcp.run()
+    port = int(os.environ.get("PORT", 10000))
+    allowed_host = os.environ.get(
+        "MCP_ALLOWED_HOST", "localhost"
+    )
+
+    security = TransportSecuritySettings(
+        allowed_hosts=[
+            allowed_host,
+            f"{allowed_host}:*"
+        ]
+    )
+
+    mcp.run(
+        transport="streamable-http",
+        host="0.0.0.0",
+        port=port,
+        transport_security=security
+    )
